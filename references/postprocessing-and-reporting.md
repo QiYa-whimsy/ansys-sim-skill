@@ -145,6 +145,29 @@ plot) is different from the one fixed above, but confirms embedded/batch-mode
 Mechanical has more than one unresolved graphics-export bug — don't assume a
 single settings change fixes every rendering-export issue you hit.
 
+## Final deliverables checklist — do this before closing the session
+
+For ANY task where solved results get reported to the user (not just a
+mesh-only checkpoint or a pre-solve plan), the following are the default
+deliverables, not opt-in extras the user has to ask for by name:
+
+1. **Saved project file.** `app.save_as(path)` (or MAPDL equivalent) on the
+   solved model, called *before* `app.close()`. Without this the user cannot
+   reopen the model in Workbench to inspect BCs, rotate the view, or pull
+   additional results themselves.
+2. **At least one contour image per key result, per reported case.** Use the
+   offscreen-rendering fix below — do this even if the user's request never
+   said "image" or "云图". A stress/deformation number with no accompanying
+   picture of *where* it occurs is a materially weaker deliverable.
+3. **A formatted report (docx), not a bare markdown file**, once real solved
+   results exist — see the two builder options below. A markdown summary is
+   fine as a *pre-solve plan* draft for the user to review before committing
+   license time, but once results are real, upgrade to docx.
+
+Skipping any of these three for a "quick" or "just give me an evaluation"
+request is exactly the failure mode to avoid — the deliverable format should
+not degrade just because the request was phrased casually.
+
 ## Report manifest shape
 
 `scripts/report_builder.py build --manifest runs/manifest.csv --out report.docx`
@@ -158,14 +181,20 @@ This manifest-driven builder is the right tool for a sweep comparison table
 *wrong* tool for a single, richly-narrated engineering report — methodology
 section, multiple embedded contour images with captions, a hedged
 pass/fail-style engineering conclusion — because that content doesn't fit a
-flat case_id×metric CSV. For that shape, hand-author a `python-docx` script
+flat case_id×metric CSV. For that shape (the common case for a single-model
+evaluation, even with 2-3 load cases), hand-author a `python-docx` script
 directly (headings, tables via `doc.add_table`, images via
 `doc.add_picture`), pulling every number from the same real, solved sources
 (solve log, material XML, geometry report JSON) rather than from a manifest.
-Whichever path you use, the same discipline applies: every number must trace
-to an actual solved/extracted value, and every assumption (impactor mass,
-material data provenance, etc.) must be stated in the report itself, not just
-in chat.
+This is the default report path unless the deliverable is genuinely just a
+sweep/DOE comparison table with no narrative — see `.impact-work/build_report.py`
+in this skill's own directory for a complete worked example (cover section,
+assumptions with stated bias direction, mesh/BC/material tables, three
+embedded contour images with captions, an engineering conclusion section,
+and an explicit deliverables list) that can be adapted directly. Whichever
+path you use, the same discipline applies: every number must trace to an
+actual solved/extracted value, and every assumption (impactor mass, material
+data provenance, etc.) must be stated in the report itself, not just in chat.
 
 ## Tagging discipline
 

@@ -55,6 +55,11 @@ condition review are still required; see Non-negotiables.
   every code path including failures.
 - Never overwrite an existing `.mechdb`/`.dat`/`.rst` file implicitly; sweep
   runs write to a new, explicitly named output directory per run.
+- Any case whose results get reported to the user must have its solved
+  project saved via `app.save_as(path)` (or MAPDL's equivalent) **before**
+  the session closes — a result the user cannot reopen and inspect
+  themselves in the Workbench GUI is an incomplete deliverable, not just a
+  nice-to-have.
 
 ## Tools and paths
 
@@ -111,29 +116,45 @@ workspace that owns the project files.
    without stating it.
 7. **Solve.** A single case directly, or a sweep via `sweep_runner.py run
    --execute` (itself dry-run/`plan`-only by default without `--execute`).
-8. **Post-process.** Extract only the results the user's spec calls for,
+8. **Post-process.** Extract every numeric result the user's spec calls for,
    each tagged with the load case, time step, or mode it came from — via
    PyDPF-Post where the result format supports it, or Mechanical's own
    `graphics.ExportImage()` for contour images (PyDPF-Post cannot load every
    native result format, e.g. AUTODYN's `.adres` — see
-   `postprocessing-and-reporting.md`). If exporting contour images from an
+   `postprocessing-and-reporting.md`). **Also export at least one contour
+   image per key result (stress, deformation, and any other result the
+   report will cite) for every reported case — do this by default, whether
+   or not the user explicitly asked for "images" or "云图". A number with no
+   accompanying contour image is materially less useful to an engineer
+   deciding whether/where a design is at risk, and is not an acceptable
+   final deliverable on its own.** If exporting contour images from an
    embedded/batch session, verify one image visually before exporting the
    full set — a wrong `GraphicsImageExportSettings` default can produce a
    file that "succeeds" but renders incorrectly (see
    `postprocessing-and-reporting.md`).
-9. **Report.** Build the report via `report_builder.py` for a manifest-
-   shaped sweep/comparison, or hand-author a `python-docx` script directly
-   for a single richly-narrated report (methodology, embedded contour
-   images, hedged engineering conclusion) — see
-   `postprocessing-and-reporting.md` for when each fits. State which checks
-   ran, which were skipped, and all assumptions in the report itself,
+9. **Report.** Default to a hand-authored `python-docx` report for any
+   engineering-conclusion deliverable (cover section, methodology, BC/mesh
+   tables, embedded contour images with captions, hedged conclusion,
+   deliverables list) — see `postprocessing-and-reporting.md` for the
+   pattern and a worked example. Use `report_builder.py`'s manifest-driven
+   table instead only for a pure sweep/DOE comparison with no narrative
+   content. **A plain markdown/text summary is a draft-plan artifact (fine
+   for proposing a simulation plan before solving), never the final report
+   once real results exist** — solved results always get a docx (or
+   equivalent formatted document) report with embedded images. State which
+   checks ran, which were skipped, and all assumptions in the report itself,
    including the *direction* of bias each simplification introduces (e.g.
    rigid boundary conditions overstate local stiffness, a rate-independent
    material curve overstates deformation under high-rate loading) and, for
    impact/drop analyses, the impactor's contact geometry and whether a
    reported deformation is a transient peak or a permanent residual set.
+   List every deliverable file (saved `.mechdb`/project file, each contour
+   image, the report itself) explicitly in the report's own deliverables
+   section, with a one-line description of what the user can do with it.
 10. **Always release sessions.** Close every open Mechanical/MAPDL session,
-    including on early failure paths.
+    including on early failure paths — but only *after* saving the project
+    file and exporting the contour images called for in step 8, since
+    `app.close()`/`mapdl.exit()` discards anything not yet saved/exported.
 
 ## Non-negotiables
 
@@ -153,6 +174,13 @@ workspace that owns the project files.
   holding a license seat.
 - Report only values actually extracted via DPF-Post; never fabricate or
   interpolate results beyond what was solved.
+- **Never call `app.close()`/`mapdl.exit()` on a case whose results are
+  going in a report without first `save_as()`-ing the solved project and
+  exporting a contour image for each key result.** A markdown/text-only
+  summary with no saved project file and no contour images is an incomplete
+  deliverable for solved results, even if every number in it is correct —
+  this was the exact gap that shipped in the 暖风机蜗舌风道 project and is the
+  reason this rule exists.
 
 ## Progressive references
 
