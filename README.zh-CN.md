@@ -19,11 +19,22 @@
 ## 安装
 
 ```bash
-npx skills add <owner>/ansys-sim-skill
+npx skills add QiYa-whimsy/ansys-sim-skill -g -y
 ```
+
+`-g` 表示装到用户级目录（`~/.claude/skills/`），所有项目都能用；去掉 `-g`
+则只装到当前项目。想先看看仓库里有哪些 skill 而不安装，把 `-y` 换成
+`--list`。后续更新用 `npx skills update -g -y`。
 
 或者直接把仓库内容克隆/复制到你的 skills 目录下（例如
 `~/.claude/skills/ansys-sim`）。
+
+注意这个 skill 本身只是**指导文档 + 自动化脚本**，不包含 ANSYS。新机器上
+仍然需要自己装好带许可证的 ANSYS（且 Python 能访问到），以及 Python 依赖：
+
+```bash
+pip install -r requirements.txt
+```
 
 ## 目录结构
 

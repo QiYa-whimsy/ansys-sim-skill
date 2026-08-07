@@ -20,11 +20,24 @@ simulation via PyAnsys (`ansys-mechanical-core` / PyMechanical,
 ## Install
 
 ```bash
-npx skills add <owner>/ansys-sim-skill
+npx skills add QiYa-whimsy/ansys-sim-skill -g -y
 ```
+
+`-g` installs at user level (`~/.claude/skills/`) so every project can use it;
+drop it to install into the current project only. Add `--list` instead of
+`-y` to inspect the repo's skills without installing. Later, update with
+`npx skills update -g -y`.
 
 Or clone directly into your skills directory (e.g.
 `~/.claude/skills/ansys-sim`).
+
+The skill itself is documentation plus orchestration scripts — it does not
+bundle ANSYS. On a new machine you still need a licensed ANSYS install
+reachable from Python, plus the Python dependencies:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Layout
 
